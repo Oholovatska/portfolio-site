@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+
+// Кейси підтягуються автоматично з src/content/work/
+const projects = (await getCollection('work', (e) => !e.data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout>
+  <section class="container hero">
+    <h1>
+      <img class="hero__photo" src="/images/about/oksana.jpg" alt="" width="72" height="72" />
+      I'm Oksana,<br /> a product designer with <span class="accent">a frontend background.</span>
+    </h1>
+    <div class="hero__text">
+      <p>I've worked on complex B2B products, including demand forecasting, inventory planning, and internal business tools.</p>
+      <p>I enjoy turning data-heavy workflows into clear, usable interfaces, making complex tables, dashboards, and everyday tasks easier to navigate and understand.</p>
+    </div>
+  </section>
+
+  <section class="container work" id="work" aria-labelledby="work-title">
+    <h2 id="work-title" class="work__title">Selected work</h2>
+    <div class="work__grid">
+      {projects.map((p) => (
+        <ProjectCard
+          href={`/work/${p.id}`}
+          title={p.data.title}
+          tagline={p.data.tagline}
+          tags={p.data.tags}
+          cover={p.data.cover}
+          coverVideo={p.data.coverVideo}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: var(--space-10) var(--space-9);
+    display: grid;
+    gap: var(--space-6);
+  }
+  .hero h1 {
+    font-size: var(--text-display);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    max-width: 17ch;
+  }
+  .hero__photo {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.12em;
+    vertical-align: -0.12em;
+    object-fit: cover;
+    object-position: center 20%;
+    border-radius: var(--radius-round);
+  }
+  .accent { color: var(--color-accent); }
+  .hero__text {
+    max-width: 56ch;
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--text-body-lg);
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  .work { display: grid; gap: var(--space-6); scroll-margin-top: 88px; }
+  .work__title {
+    font-size: var(--text-h4);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+  .work__grid { display: grid; gap: var(--space-8); }
+  @media (min-width: 900px) {
+    .work__grid { grid-template-columns: 1fr 1fr; gap: var(--space-7) var(--space-6); }
+  }
+</style>

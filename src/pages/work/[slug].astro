@@ -1,0 +1,369 @@
+---
+// Шаблон сторінки кейсу. Один на всі кейси — текст береться з src/content/work/*.md
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Media from '../../components/Media.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('work', (e) => !e.data.draft)).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: all[(i + 1) % all.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
+const d = entry.data;
+---
+
+<BaseLayout title={d.title} description={d.intro}>
+  <article>
+    <header class="container case-hero">
+      <a href="/" class="back"><Icon name="arrow-left" /> All work</a>
+      <h1>{d.heading}</h1>
+      <p class="case-hero__intro">{d.intro}</p>
+
+      <dl class="meta">
+        {d.meta.map((m) => (
+          <div class="meta__item">
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))}
+        {d.website && (
+          <div class="meta__item">
+            <dt>Website</dt>
+            <dd>
+              <a class="link" href={d.website.url} target="_blank" rel="noopener">
+                {d.website.label} <Icon name="arrow-up-right" size={14} />
+              </a>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </header>
+
+    <div class="container">
+      <div class="case-cover">
+        <Media image={d.cover} video={d.coverVideo} lazy={false} />
+      </div>
+    </div>
+
+    <div class="container case-body">
+      {sections.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <ul>
+            {sections.map((s) => <li><a href={`#${s.slug}`}>{s.text}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {next && next.id !== entry.id && (
+      <nav class="container next-wrap" aria-label="Next project">
+        <a class="next" href={`/work/${next.id}`}>
+          <span class="next__label">Next project</span>
+          <span class="next__title">{next.data.title} <Icon name="arrow-right" size={32} /></span>
+          <span class="next__tagline">{next.data.tagline}</span>
+        </a>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  // Підсвічує в боковому меню розділ, який зараз на екрані
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a])
+  );
+  const heads = [...links.keys()]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => !!el);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const line = window.innerHeight * 0.3;
+    // активний — останній розділ, заголовок якого вже вище за третину екрана
+    const current = heads.filter((h) => h.getBoundingClientRect().top < line).pop();
+    links.forEach((a, id) => a.toggleAttribute('aria-current', id === current?.id));
+  };
+  if (heads.length) {
+    update();
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .case-hero { padding-top: var(--space-8); display: grid; gap: var(--space-5); }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    margin-bottom: 0; /* відступ до заголовка дає gap блоку .case-hero */
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color .2s, gap .2s var(--ease);
+  }
+  .back:hover { color: var(--color-heading); gap: var(--space-3); }
+  h1 { font-size: var(--text-display); line-height: 1.08; letter-spacing: -0.035em; max-width: 18ch; }
+  .case-hero__intro { font-size: var(--text-body-lg); line-height: 1.55; color: var(--color-muted); max-width: 58ch; }
+
+  /* Деталі кейсу: назва рядка, під нею значення */
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-5) var(--space-6);
+    margin-top: var(--space-7);
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+  .meta dt { color: var(--color-muted); margin-bottom: var(--space-1); }
+  .meta dd { margin: 0; color: var(--color-heading); font-size: var(--text-body); line-height: 1.4; }
+  .meta .link { display: inline-flex; align-items: center; gap: 4px; }
+
+  .case-cover {
+    margin-top: var(--space-8);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .case-cover :global(img), .case-cover :global(video) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+  .case-body {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: var(--space-9);
+    margin-top: clamp(48px, 8vw, 96px);
+  }
+  .toc { position: sticky; top: 104px; align-self: start; font-size: var(--text-small); }
+  .toc ul { list-style: none; padding: 0; display: grid; gap: 2px; }
+  .toc a {
+    display: block;
+    padding: 6px 0;
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color .2s, transform .25s var(--ease);
+  }
+  .toc a:hover { color: var(--color-heading); }
+  .toc a[aria-current] { color: var(--color-heading); font-weight: 500; transform: translateX(4px); }
+  .toc a[aria-current]::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 8px 1px -14px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  @media (max-width: 960px) {
+    .case-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .toc { display: none; }
+  }
+
+  /* --- Текст кейсу (з .md файлу) --- */
+  .prose { font-size: 1.0625rem; line-height: 1.65; }
+  .prose > :global(*:not(.split)) { max-width: var(--reading); }
+
+  /* <div class="split"> у .md: на ноутбуці текст зліва, картинка справа; на телефоні — одне під одним */
+  .prose :global(.split) { margin-top: var(--space-8); }
+  .prose :global(.split > h4) { margin-top: 0; }
+  /* на телефоні картинка під текстом, але не ширша за колонку тексту */
+  .prose :global(.split > p:has(> img)) { max-width: var(--reading); }
+  /* з планшета: текст зліва, картинка справа — картинка зменшується разом з екраном */
+  @media (min-width: 720px) {
+    .prose :global(.split) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(24px, 3.5vw, 48px);
+      align-items: start;
+    }
+    .prose :global(.split > *) { grid-column: 1; }
+    .prose :global(.split > p:has(> img)) { grid-column: 2; grid-row: 1 / -1; margin-top: 0; }
+  }
+  .prose > :global(*:first-child) { margin-top: 0; }
+
+  /* ## Розділ: маленька назва великими літерами, праворуч від неї тонка лінія */
+  .prose :global(h2) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-eyebrow);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+    margin-top: clamp(80px, 11vw, 128px); /* трохи менше на телефоні */
+    scroll-margin-top: 88px;
+  }
+  .prose :global(h2::after) {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(h3) { font-size: var(--text-h3); line-height: 1.25; margin-top: var(--space-8); }
+  .prose :global(h2 + h3) { margin-top: var(--space-5); }
+  .prose :global(h4) { font-size: var(--text-body-lg); font-weight: 600; letter-spacing: -0.01em; margin-top: var(--space-7); }
+  .prose :global(p) { margin-top: var(--space-4); }
+  .prose :global(h3 + p), .prose :global(h4 + p) { margin-top: var(--space-3); }
+  .prose :global(strong) { font-weight: 600; color: var(--color-heading); }
+
+  .prose :global(p:has(> img)) { margin-top: var(--space-6); }
+  .prose :global(img) {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  /* > Приклад — спокійна плашка */
+  .prose :global(blockquote) {
+    margin: var(--space-6) 0 0;
+    padding: var(--space-5) var(--space-6);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-lg);
+    color: var(--color-heading);
+  }
+  .prose :global(blockquote p) { margin: 0; }
+
+  /* - **Назва** текст — колонки з тонкою лінією зверху */
+  .prose :global(ul) { margin-top: var(--space-4); padding-left: 1.2em; }
+  .prose :global(ul li + li) { margin-top: var(--space-1); }
+
+  /* - ![](/icons/назва.svg) **Заголовок** текст → блоки: іконка + заголовок, під ними текст, по лівому краю */
+  .prose :global(ul:has(> li > img:first-child)) {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-2);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: var(--space-6);
+    text-align: left;
+    text-wrap: pretty;
+  }
+  .prose :global(ul:has(> li > img:first-child) > li) {
+    margin-top: 0;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .prose :global(ul > li > img:first-child) {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin: 0 var(--space-2) 0 0;
+    vertical-align: -4px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .prose :global(ul > li > img:first-child + strong) {
+    font-size: var(--text-body);
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  /* перенос рядка після заголовка, і відступ до тексту */
+  .prose :global(ul > li > img:first-child + strong::after) {
+    content: '\A';
+    white-space: pre;
+    display: block;
+    height: var(--space-2);
+  }
+
+  /* 1. Кроки по порядку — номер + лінія, що їх з'єднує */
+  .prose :global(ol) {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-5);
+    counter-reset: step;
+  }
+  .prose :global(ol li) {
+    counter-increment: step;
+    position: relative;
+    padding-top: var(--space-6);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .prose :global(ol li::before) {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose :global(ol li::after) {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 32px;
+    right: calc(var(--space-5) * -1 + 8px);
+    height: 1px;
+    background: var(--color-border-strong);
+  }
+  .prose :global(ol li:last-child::after) { display: none; }
+  /* На телефоні кроки йдуть стовпчиком, лінія — вертикальна */
+  @media (max-width: 640px) {
+    .prose :global(ol) { grid-template-columns: 1fr; gap: 0; }
+    .prose :global(ol li) { padding: 2px 0 var(--space-5) 40px; }
+    .prose :global(ol li::after) { top: 30px; bottom: 6px; left: 11.5px; right: auto; width: 1px; height: auto; }
+  }
+  .prose :global(ol li strong) { display: block; margin-bottom: var(--space-1); font-size: var(--text-body); font-weight: 600; }
+
+  .prose :global(a) { color: var(--color-accent-text); text-underline-offset: 3px; }
+
+  /* Наступний проєкт */
+  .next-wrap { margin-top: clamp(64px, 9vw, 128px); }
+  .next {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+    text-decoration: none;
+  }
+  .next__label { font-size: var(--text-small); color: var(--color-muted); }
+  .next__title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-display);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--color-heading);
+    transition: color .25s;
+  }
+  .next__title :global(.icon) { color: var(--color-accent); transition: transform .3s var(--ease); }
+  .next:hover .next__title { color: var(--color-accent-text); }
+  .next:hover .next__title :global(.icon) { transform: translateX(8px); }
+  .next__tagline { color: var(--color-muted); }
+</style>

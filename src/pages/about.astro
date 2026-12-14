@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Marquee from '../components/Marquee.astro';
+
+// Список «Outside of work» — додавай або прибирай рядки тут
+const interests = [
+  'reading about psychology and human behavior',
+  'learning motion design and 3D',
+  'improving my English',
+  'crocheting',
+  'practicing Pilates',
+];
+---
+
+<BaseLayout title="About">
+  <section class="container about">
+    <div class="intro">
+      <h1>I'm a product designer with a frontend background and a focus on complex B2B products.</h1>
+      <img class="portrait" src="/images/about/oksana.jpg" alt="Oksana Holovatska" width="400" height="600" />
+    </div>
+
+    <div class="story">
+      <section>
+        <h2>My path into design</h2>
+        <p>I started my career in tech in 2019 and moved into product design in 2021. I wanted to help shape how products work and how they support the people using them. For me, design is a way to make someone's day a little easier, especially when their work involves complex tools and decisions. My frontend development background helps me think through how designs will work in practice and collaborate closely with developers.</p>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        <p>At Streamline, I was the first designer, helping bring a supply chain planning product from desktop to web. I designed workflows for demand forecasting and inventory planning and built a design system to keep the interface consistent. At Lizard Soft, I worked on internal business tools and design systems. In both roles, I collaborated with product managers and developers, from discussing requirements to defining interactions, handling error states, and supporting implementation.</p>
+        <p class="pull">Making sense of complex workflows, bringing structure to information, and helping people complete their tasks with less effort are some of the most satisfying parts of design for me.</p>
+      </section>
+
+      <section>
+        <h2>Education & learning</h2>
+        <p>I hold a master's degree in Instrumentation Engineering from Igor Sikorsky Kyiv Polytechnic Institute (2019). I've also completed courses in UI/UX design, graphic design, product analytics, and motion design.</p>
+      </section>
+
+      <section>
+        <h2>Outside of work</h2>
+        <p>I'm interested in people, how they think, make decisions, and interact with products. Outside of product design, I spend time:</p>
+        <ul>
+          {interests.map((i) => <li>{i}</li>)}
+        </ul>
+        <p>I also spend a lot of time with my family and my dog.</p>
+      </section>
+    </div>
+
+    <!-- Фото: public/images/about/photo-1.jpg … photo-9.jpg. Щоб змінити, заміни файл з тією ж назвою -->
+    <div class="photos-wrap">
+      <Marquee itemWidth="62vw">
+        <div class="photos">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+            <img src={`/images/about/photo-${n}.jpg`} alt="" loading="lazy" />
+          ))}
+        </div>
+      </Marquee>
+    </div>
+  </section>
+</BaseLayout>
+
+
+<style>
+  .about { padding-top: var(--space-9); }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, auto) 240px;
+    justify-content: start; /* фото стоїть одразу біля заголовка, а не біля правого краю */
+    gap: var(--space-8);
+    align-items: end;
+  }
+  h1 { font-size: var(--text-h1); line-height: 1.12; letter-spacing: -0.03em; max-width: 20ch; }
+  .portrait {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 25%;
+    border-radius: var(--radius-lg);
+    rotate: 2deg;
+    box-shadow: 0 12px 32px -12px rgba(22, 26, 32, 0.25);
+  }
+  @media (max-width: 720px) {
+    .intro { grid-template-columns: 1fr; gap: var(--space-6); }
+    .portrait { width: 180px; }
+  }
+
+  .story {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-9);
+    max-width: var(--reading);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  .story h2 { font-size: var(--text-h4); margin-bottom: var(--space-3); }
+  .story p + p { margin-top: var(--space-4); }
+  .story ul { margin: var(--space-3) 0 var(--space-4); padding-left: 1.2em; display: grid; gap: var(--space-1); }
+  .story li::marker { color: var(--color-accent); }
+  .pull {
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
+    color: var(--color-heading);
+  }
+
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+    margin-top: clamp(56px, 9vw, 128px);
+  }
+  .photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-lg); }
+  .photos img:nth-child(3n + 2) { translate: 0 var(--space-7); }
+  /* на телефоні фото стають стрічкою, що їде сама: див. src/components/Marquee.astro */
+  @media (max-width: 767px) {
+    .photos-wrap { margin-top: clamp(56px, 9vw, 128px); }
+  }
+</style>

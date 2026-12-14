@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "/Users/oksanarutska/.nvm/versions/node/v22.24.0/bin/node",
+      "runtimeArgs": ["/Users/oksanarutska/Desktop/portfolio-site/node_modules/astro/bin/astro.mjs", "dev", "--port", "4321", "--root", "/Users/oksanarutska/Desktop/portfolio-site"],
+      "port": 4321
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+---
+import { getCollection } from 'astro:content';
+import { site, nav } from '../site';
+import Icon from './Icon.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+// Кейси для випадаючого списку в пункті Work (порядок як на головній)
+const projects = (await getCollection('work', (e) => !e.data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+// Пункт активний, якщо ми на його сторінці; Work — якщо відкрито будь-який кейс
+const isActive = (item: (typeof nav)[number]) =>
+  'projects' in item ? path.startsWith('/work/') : path === item.href;
+---
+
+<header class="header">
+  <div class="container header__inner">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      <img src="/logo.svg" alt="" width="24" height="24" />
+      <span>{site.name}</span>
+    </a>
+    <!-- Кнопка меню: видно тільки на телефоні -->
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav aria-label="Main" id="main-nav">
+      <ul class="nav">
+        {nav.map((item) => (
+          <li class={'projects' in item ? 'has-menu' : undefined}>
+            <a
+              href={item.href}
+              class={isActive(item) ? 'is-active' : undefined}
+              aria-current={path === item.href ? 'page' : undefined}
+              {...('external' in item ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              {item.label}
+              {'external' in item && <Icon name="arrow-up-right" size={13} />}
+              {'projects' in item && <Icon name="chevron-down" size={14} />}
+            </a>
+            {'projects' in item && (
+              <ul class="submenu">
+                {projects.map((p) => {
+                  const href = `/work/${p.id}`;
+                  return (
+                    <li>
+                      <a href={href} aria-current={path === href ? 'page' : undefined}>
+                        <span class="submenu__title">{p.data.title}</span>
+                        <span class="submenu__tagline">{p.data.tagline}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Меню на телефоні: відкривається кнопкою, закривається нею ж, клавішею Esc або після вибору пункту
+  const header = document.querySelector<HTMLElement>('.header');
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  if (header && btn) {
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+    header.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', () => setOpen(false));
+  }
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s;
+  }
+  /* Лінія під шапкою з'являється тільки коли сторінку прокрутили */
+  :global(html.is-scrolled) .header { border-bottom-color: var(--color-border); }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 68px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    font-weight: 500;
+    color: var(--color-heading);
+  }
+  .brand img { transition: transform .6s var(--ease); }
+  .brand:hover img { transform: rotate(-90deg); }
+  .nav {
+    display: flex;
+    gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+    font-size: var(--text-small);
+  }
+  .nav > li > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 12px;
+    border-radius: var(--radius-round);
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--color-muted);
+    transition: color .2s;
+  }
+  .nav > li > a:hover { color: var(--color-heading); }
+  /* Активний пункт — брендовий помаранчевий */
+  .nav > li > a.is-active,
+  .nav > li > a[aria-current='page'],
+  .nav > li > a.is-active:hover,
+  .nav > li > a[aria-current='page']:hover { color: var(--color-accent-text); }
+
+  /* --- Випадаючий список кейсів у пункті Work --- */
+  .has-menu { position: relative; }
+  .has-menu > a :global(.icon) { transition: transform .2s var(--ease); }
+  .has-menu:hover > a :global(.icon),
+  .has-menu:focus-within > a :global(.icon) { transform: rotate(180deg); }
+  .submenu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 300px;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px -12px rgba(22, 26, 32, 0.18), 0 2px 6px rgba(22, 26, 32, 0.04);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 4px);
+    transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s linear .18s;
+  }
+  /* невидимий «місток», щоб меню не зникало, поки ведеш мишку вниз */
+  .submenu::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+  .has-menu:hover .submenu,
+  .has-menu:focus-within .submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 8px);
+    transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s;
+  }
+  .submenu a {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color .2s;
+  }
+  .submenu a:hover { background: var(--color-surface); }
+  .submenu__title { color: var(--color-heading); font-weight: 500; }
+  .submenu__tagline { color: var(--color-muted); font-size: var(--text-small); line-height: 1.4; }
+  .submenu a[aria-current='page'] .submenu__title { color: var(--color-accent-text); }
+
+  .menu-btn { display: none; }
+
+  /* --- Телефон (до 767px): назва великими літерами + кнопка меню --- */
+  @media (max-width: 767px) {
+    /* на телефоні логотип і ім'я трохи більші */
+    .brand { gap: 12px; }
+    .brand img { width: 30px; height: 30px; }
+    .brand span { font-size: 1.125rem; letter-spacing: -0.01em; }
+    .menu-btn {
+      display: grid;
+      justify-items: end;
+      align-content: center;
+      gap: 5px;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      padding: 10px;
+      border: 0;
+      background: none;
+      color: var(--color-heading);
+      cursor: pointer;
+    }
+    .menu-btn span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform .3s var(--ease), opacity .2s;
+    }
+    .menu-btn span:nth-child(2) { width: 16px; }
+    /* відкрите меню: три лінії стають хрестиком */
+    .is-open .menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .is-open .menu-btn span:nth-child(2) { opacity: 0; }
+    .is-open .menu-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* панель меню під шапкою на весь екран */
+    #main-nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: calc(100dvh - 68px);
+      overflow-y: auto;
+      padding: var(--space-5) var(--gutter) var(--space-8);
+      background: var(--color-bg);
+      border-top: 1px solid var(--color-border);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s;
+    }
+    .is-open #main-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s;
+    }
+    .is-open { border-bottom-color: var(--color-border); }
+    .nav { flex-direction: column; gap: 0; font-size: var(--text-h4); }
+    .nav > li { border-bottom: 1px solid var(--color-border); }
+    .nav > li > a { padding: var(--space-4) 0; border-radius: 0; color: var(--color-heading); }
+    /* у мобільному меню кейси видно одразу під Work, без стрілки */
+    .has-menu > a :global(.icon) { display: none; }
+    .submenu,
+    .has-menu:hover .submenu,
+    .has-menu:focus-within .submenu {
+      position: static;
+      width: auto;
+      margin: calc(var(--space-2) * -1) 0 var(--space-3);
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: none;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .submenu::before { display: none; }
+    .submenu a { padding: var(--space-2) 0 var(--space-2) var(--space-4); }
+    .submenu a:hover { background: none; }
+    .submenu__title { font-weight: 400; color: var(--color-muted); font-size: 1.25rem; }
+    .submenu a { padding-block: var(--space-3); }
+    /* стрілка біля Resume — більша, щоб відповідала розміру тексту */
+    .nav > li > a :global(.icon) { width: 20px; height: 20px; margin-left: 2px; }
+    .submenu__tagline { display: none; }
+  }
+  /* коли меню відкрите, сторінка під ним не гортається */
+  :global(html.menu-open) { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .submenu, .has-menu > a :global(.icon), #main-nav, .menu-btn span { transition: none; }
+  }
+</style>

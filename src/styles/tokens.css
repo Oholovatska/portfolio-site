@@ -1,0 +1,95 @@
+/*
+  ДИЗАЙН-ТОКЕНИ — єдине місце, де задаються кольори, шрифти й відступи.
+  Значення взяті з UI kit у Figma (сторінки → Tokens і → Text).
+  Змінила значення тут → воно змінилось на всьому сайті.
+*/
+:root {
+  /* ---------- Палітра з Figma (Primary Colors) ---------- */
+  --slate-100: #FBFCFD;
+  --slate-150: #F6F8FA;
+  --slate-200: #F0F3F7;
+  --slate-300: #E0E5EB;
+  --slate-400: #C8D0DA;
+  --slate-500: #A4B1C0;
+  --slate-600: #8695A7;
+  --slate-700: #687384;
+  --slate-800: #4F5864;
+  --slate-900: #38404A;
+  --slate-1000: #252B33;
+  --slate-1100: #161A20;
+
+  --orange-100: #FCEFEA;
+  --orange-150: #FADFD5;
+  --orange-200: #F5BFAB;
+  --orange-300: #F09F82;
+  --orange-400: #EB7F58;
+  --orange-500: #E65F2E;
+  --orange-600: #B84C25;
+  --orange-700: #8A391C;
+
+  /* ---------- Семантичні кольори (те, що використовують сторінки) ---------- */
+  --color-bg: var(--slate-100);            /* surface/primary/default */
+  --color-surface: var(--slate-150);       /* surface/primary/default-subtle — картки, блоки */
+  --color-surface-hover: var(--slate-200);
+  --color-border: var(--slate-300);        /* border/primary/default-subtle */
+  --color-border-strong: var(--slate-400); /* border/default */
+  --color-heading: var(--slate-1100);      /* text/default/hero */
+  --color-text: var(--slate-1000);         /* text/default/body */
+  --color-muted: var(--slate-800);         /* text/default/caption */
+  --color-accent: var(--orange-500);       /* surface/brand/default — лого, кнопки, іконки */
+  --color-accent-hover: var(--orange-600); /* surface/brand/default-hover */
+  --color-accent-text: var(--orange-600);  /* текст/лінки акцентом (кращий контраст) */
+  --color-accent-soft: var(--orange-100);  /* surface/brand/default-subtle — теги, плашки */
+  --color-accent-soft-hover: var(--orange-150);
+  --color-on-accent: var(--slate-100);     /* text/primary/on-color */
+
+  /* ---------- Типографіка (Text Scale з Figma) ---------- */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Заголовки: на мобільному менші, на десктопі — як у Figma */
+  --text-display: clamp(2.5rem, 6vw, 3.75rem);  /* H1 60/72 */
+  --text-h1: clamp(2.25rem, 5vw, 3rem);         /* H2 48/64 */
+  --text-h2: clamp(1.75rem, 3.5vw, 2.25rem);    /* H3 36/48 */
+  --text-h3: clamp(1.5rem, 3vw, 1.875rem);      /* H4 30/40 */
+  --text-h4: 1.5rem;                            /* H5 24/32 */
+  --text-body-lg: 1.25rem;                      /* Body lg 20/28 */
+  --text-body: 1rem;                            /* Body md 16/24 */
+  --text-small: 0.875rem;                       /* Body sm 14/20 */
+  --text-eyebrow: 0.75rem;                      /* Caption 12/16 */
+
+  --leading-tight: 1.2;
+  --leading-heading: 1.3;
+  --leading-body: 1.5;
+
+  /* ---------- Відступи ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* ---------- Сітка ---------- */
+  --container: 1120px;
+  --reading: 720px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  /* ---------- Радіуси, рамки, тіні (з Figma) ---------- */
+  --radius-sm: 8px;      /* border radius/200 */
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-round: 1024px;
+  --border-width: 1px;
+
+  --shadow-xs: 0 0 4px rgba(56, 64, 74, 0.04);
+  --shadow-sm: 0 0 4px rgba(56, 64, 74, 0.06);
+  --shadow-md: 0 0 8px -2px rgba(56, 64, 74, 0.08);
+  --shadow-lg: 0 0 16px -4px rgba(56, 64, 74, 0.10);
+  --shadow-xl: 0 0 24px -16px rgba(56, 64, 74, 0.12);
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}

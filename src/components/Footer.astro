@@ -1,0 +1,63 @@
+---
+import { site } from '../site';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__title">
+      Interested in working together?
+      <a class="footer__mail" href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+    <div class="footer__row">
+      <p>© {year} {site.name}</p>
+      <ul class="footer__links">
+        <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn <Icon name="arrow-up-right" size={13} /></a></li>
+        <li><a href={site.resume} target="_blank" rel="noopener">Resume <Icon name="arrow-up-right" size={13} /></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--space-10);
+    padding-block: var(--space-9) var(--space-6);
+    background: var(--slate-1100);
+    color: var(--slate-400);
+  }
+  .footer__title {
+    max-width: 22ch;
+    font-size: var(--text-h2);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--slate-100);
+    text-wrap: balance;
+  }
+  .footer__mail {
+    display: inline-block;
+    margin-top: var(--space-3);
+    color: var(--orange-400);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    transition: color .2s, text-decoration-thickness .2s;
+  }
+  .footer__mail:hover { color: var(--orange-300); text-decoration-thickness: 2px; }
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-9);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--slate-900);
+    font-size: var(--text-small);
+  }
+  .footer__links { display: flex; gap: var(--space-5); list-style: none; padding: 0; }
+  .footer__links a { display: inline-flex; align-items: center; gap: 3px; color: var(--slate-300); text-decoration: none; }
+  .footer__links a:hover { color: var(--slate-100); }
+  .footer :global(:focus-visible) { outline-color: var(--orange-400); }
+</style>

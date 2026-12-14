@@ -1,0 +1,25 @@
+---
+// Показує відео (якщо є) або картинку. Відео грає без звуку по колу, як GIF.
+interface Props {
+  image: string;
+  video?: string;
+  alt?: string;
+  lazy?: boolean;
+}
+const { image, video, alt = '', lazy = true } = Astro.props;
+---
+
+{video ? (
+  <video
+    src={video}
+    poster={image}
+    autoplay
+    muted
+    loop
+    playsinline
+    preload={lazy ? 'none' : 'auto'}
+    aria-label={alt || undefined}
+  />
+) : (
+  <img src={image} alt={alt} loading={lazy ? 'lazy' : 'eager'} />
+)}

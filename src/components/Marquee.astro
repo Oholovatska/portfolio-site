@@ -1,0 +1,128 @@
+---
+// Стрічка, що сама повільно їде вбік (як на mobbin.com) — ТІЛЬКИ на телефоні (до 767px).
+// Пальцем її можна потягнути в будь-який бік, після відпускання вона докочується
+// по інерції і їде далі сама. На планшеті й ноутбуці нічого не змінює: те, що всередині,
+// показується як звичайна сітка сторінки.
+//
+// Як користуватись: обгорни сітку —
+//   <Marquee><div class="grid"> ...фото або відео... </div></Marquee>
+// Ширина одного елемента на телефоні: <Marquee itemWidth="62vw">.
+interface Props {
+  itemWidth?: string;
+  seconds?: number; // за скільки секунд стрічка проходить усі елементи
+}
+const { itemWidth = '62vw', seconds = 60 } = Astro.props;
+---
+
+<div class="marquee" data-seconds={seconds} style={`--marquee-item: ${itemWidth}`}>
+  <slot />
+</div>
+
+<script>
+  const phone = window.matchMedia('(max-width: 767px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.marquee').forEach((wrap) => {
+    const strip = wrap.firstElementChild as HTMLElement | null;
+    if (!strip) return;
+    const seconds = Number(wrap.dataset.seconds) || 60;
+
+    // копія елементів, щоб стрічка їхала без кінця (робимо тільки на телефоні)
+    let cloned = false;
+    const cloneOnce = () => {
+      if (cloned || !phone.matches) return;
+      cloned = true;
+      [...strip.children].forEach((el) => {
+        const copy = el.cloneNode(true) as HTMLElement;
+        copy.classList.add('marquee-clone');
+        copy.setAttribute('aria-hidden', 'true');
+        strip.appendChild(copy);
+        copy.querySelectorAll('video').forEach((v) => { v.muted = true; v.play().catch(() => {}); });
+      });
+    };
+
+    let x = 0;
+    let velocity = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastT = 0;
+    let prev = performance.now();
+
+    const frame = (now: number) => {
+      const dt = Math.min(now - prev, 64);
+      prev = now;
+      if (phone.matches) {
+        cloneOnce();
+        const w = strip.scrollWidth / 2;
+        if (!dragging && w > 0) {
+          const auto = calm.matches ? 0 : -w / (seconds * 1000);
+          velocity += (auto - velocity) * Math.min(1, dt * 0.004); // інерція згасає в автоматичний рух
+          x += velocity * dt;
+        }
+        if (w > 0) x = ((x % w) - w) % w;
+        strip.style.transform = `translate3d(${x}px, 0, 0)`;
+      } else if (strip.style.transform) {
+        strip.style.transform = '';
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (!phone.matches) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      velocity = 0;
+      wrap.classList.add('is-dragging');
+      wrap.setPointerCapture(e.pointerId);
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dt = Math.max(1, e.timeStamp - lastT);
+      x += dx;
+      velocity = velocity * 0.6 + (dx / dt) * 0.4;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+    });
+    const release = () => {
+      velocity = Math.max(-2.5, Math.min(2.5, velocity)); // не даємо відлетіти надто далеко
+      dragging = false;
+      wrap.classList.remove('is-dragging');
+    };
+    wrap.addEventListener('pointerup', release);
+    wrap.addEventListener('pointercancel', release);
+  });
+</script>
+
+<style>
+  .marquee :global(.marquee-clone) { display: none; }
+
+  @media (max-width: 767px) {
+    .marquee {
+      margin-inline: calc(var(--gutter) * -1);
+      overflow: hidden;
+      touch-action: pan-y; /* вертикально сторінка гортається як завжди */
+      cursor: grab;
+      user-select: none;
+    }
+    .marquee.is-dragging { cursor: grabbing; }
+    .marquee > :global(*) {
+      display: flex !important;
+      width: max-content !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      will-change: transform;
+    }
+    .marquee > :global(* > *) {
+      display: block;
+      flex: none;
+      width: var(--marquee-item) !important;
+      margin: 0 var(--space-3) 0 0 !important;
+      translate: none !important;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+  }
+</style>
