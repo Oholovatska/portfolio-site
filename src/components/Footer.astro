@@ -60,4 +60,8 @@ const year = new Date().getFullYear();
   .footer__links a { display: inline-flex; align-items: center; gap: 3px; color: var(--slate-300); text-decoration: none; }
   .footer__links a:hover { color: var(--slate-100); }
   .footer :global(:focus-visible) { outline-color: var(--orange-400); }
+  /* на телефоні внизу є місце під плашку «Powered by Netlify», щоб вона не закривала посилання */
+  @media (max-width: 767px) {
+    .footer { padding-bottom: 80px; }
+  }
 </style>
