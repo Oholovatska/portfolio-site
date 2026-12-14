@@ -8,7 +8,7 @@ export const site = {
     'Product designer with a frontend background, focused on complex B2B products.',
   email: 'oks.holovatska@gmail.com',
   linkedin: 'https://www.linkedin.com/in/oksana-holovatska-26a34b151/',
-  resume: 'https://drive.google.com/file/d/1sQqCIwOoD5evgqKBF1Iy2SQLVKNe7Liz/view',
+  resume: '/Oksana_Holovatska_Product_Designer_CV.pdf',
 };
 
 // Пункти меню. external: true — відкривається в новій вкладці.
